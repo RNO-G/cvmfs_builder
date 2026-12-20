@@ -150,17 +150,50 @@ def _scan_window(version_dir, station, win_dir, verify):
 
 
 def build_index(version_dir, verify=False):
+    """Check one revision folder and, only if nothing looks wrong, write its index.
+
+    This is also the validation step for the database: it walks every folder and
+    reports anything that doesn't match the layout and naming in the module
+    docstring, instead of skipping it. For example:
+      - a file or folder in the revision folder that isn't a station_<N>/ folder
+        (say a window folder or a .json.xz dropped one level too high)
+      - a file directly in station_<N>/, or a folder there not named YYYY-MM-DD
+      - a missing or extra file in a window folder, or in its _uncertainties/ folder
+      - a variation without both its up and dn file
+      - a nominal file in _uncertainties/ that isn't a relative symlink to the calibrated file
+    It also reads the files themselves (only the calibrated one, or all of them with
+    verify=True) and reports, for example:
+      - an unexpected file-format version
+      - a file holding a station other than the one its folder is named for
+      - files in one window whose modification_timestamps differ
+      - a window folder whose name doesn't match its valid_from date
+      - windows of one station that overlap
+    Hidden files (names starting with ".") are ignored. Every problem found is
+    printed, and the index is not written if there are any.
+    """
     version_dir = os.path.normpath(version_dir)
     stations, errors = {}, []
     st_re = re.compile(r"^station_(\d+)$")
-    for st_dir in sorted(glob.glob(os.path.join(version_dir, "station_*"))):
-        m = st_re.match(os.path.basename(st_dir))
+    index_name = f"index_{os.path.basename(version_dir)}.json"
+    for name in sorted(os.listdir(version_dir)):
+        # Skip hidden files and the index this script writes; anything else must be a station_<N>/ folder.
+        if name.startswith(".") or name == index_name:
+            continue
+        st_dir = os.path.join(version_dir, name)
+        m = st_re.match(name)
         if not m or not os.path.isdir(st_dir):
-            errors.append(f"unexpected entry {os.path.basename(st_dir)}")
+            errors.append(f"unexpected entry {name}")
             continue
         station = int(m[1])
         entries = []
-        for win_dir in sorted(d for d in glob.glob(os.path.join(st_dir, "*")) if os.path.isdir(d)):
+        for win_name in sorted(os.listdir(st_dir)):
+            # Skip hidden files; anything else must be a window folder (its name is checked in _scan_window).
+            if win_name.startswith("."):
+                continue
+            win_dir = os.path.join(st_dir, win_name)
+            if not os.path.isdir(win_dir):
+                errors.append(f"{name}: unexpected entry {win_name}")
+                continue
             entry, errs = _scan_window(version_dir, station, win_dir, verify)
             errors += errs
             if entry:
