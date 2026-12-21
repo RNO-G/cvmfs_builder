@@ -250,6 +250,10 @@ Otherwise you'd end up with a mattak that was built against a different ROOT tha
 What gets wiped and rebuilt is in `builders/<version>/build_rnog.sh`.
 Note that mattak puts its python module in the view's `site-packages`, not in `rnog_build`.
 
+## The calibration database
+
+The calibration database in `support_files/calibration` on cvmfs is handled separately from the software. See [support_files/README.md](support_files/README.md).
+
 ## The containers
 
 ### Building the apptainer image
