@@ -4,7 +4,7 @@
 # Set script parameters
 PACKAGE_NAME="librno-g"
 REPO_URL="https://github.com/RNO-G/librno-g.git"
-BRANCH="modify-data-format"
+BRANCH="master"
 PACKAGE_DIR_NAME="librno-g"
 
 usage() {

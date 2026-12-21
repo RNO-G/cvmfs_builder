@@ -4,7 +4,7 @@
 # Set script parameters
 PACKAGE_NAME="mattak"
 REPO_URL="https://github.com/RNO-G/mattak.git"
-BRANCH="modify-data-format"
+BRANCH="main"
 PACKAGE_DIR_NAME="mattak"
 
 usage() {
